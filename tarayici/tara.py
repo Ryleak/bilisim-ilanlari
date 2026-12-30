@@ -9,7 +9,7 @@ from .ag import getir, Engel
 from .birlestir import birlestir
 from .kaynaklar import MODULLER, ELLE
 from .metin import temiz, sade
-from .puan import rol_bul, BOLUM, UZMAN, DUSUK
+from .puan import rol_bul, istekler, BOLUM, UZMAN, DUSUK
 
 KOK = Path(__file__).resolve().parent.parent
 ONBELLEK, CIKTI = KOK / "onbellek.json", KOK / "site" / "ilanlar.json"
@@ -19,8 +19,8 @@ AYRINTI_SINIRI = 45
 
 
 def ilgili(i):
-    if i.get("ilgili"):
-        return True
+    if i.get("ilgili") is not None:
+        return bool(i["ilgili"])
     b = sade(i["baslik"])
     if re.search(DUSUK, b):
         return False
@@ -51,9 +51,16 @@ def yaz(depo, kaynaklar):
         for i in k["ilanlar"].values():
             i = {"bit": None, "bas": None, "saat": None, "konum": None, "tur": None, "maas": None, **i}
             hepsi.append({**i, "kaynak": ad, "alan": k["alan"], "kart_bit": i["bit"]})
-    cikti = [{**{k: i[k] for k in ("kurum", "baslik", "konum", "bas", "bit", "saat", "maas", "url", "alan", "kaynak")}, "etiketler": (i.get("etiketler") or [])[:4]}
-             for i in birlestir(hepsi) if ilgili(i) and (not i["bit"] or i["bit"] >= bugun)]
-    cikti.sort(key=lambda i: (i["bit"] or "9999", i["kurum"]))
+    cikti = []
+    for i in birlestir(hepsi):
+        if i["bit"] and i["bit"] < bugun:
+            continue
+        x = {k: i[k] for k in ("kurum", "baslik", "konum", "bas", "bit", "saat", "maas", "url", "alan", "kaynak")}
+        x.update(id=i["anahtar"], ilk=i.get("ilk") or i["bas"], etiketler=(i.get("etiketler") or [])[:4], uygun=ilgili(i))
+        if x["uygun"]:
+            x.update(rol=rol_bul(i["baslik"])[1], **(i.get("istek") or istekler(i)))
+        cikti.append({k: v for k, v in x.items() if v not in (None, [], False)})
+    cikti.sort(key=lambda i: (i.get("bit") or "9999", i["kurum"]))
     CIKTI.write_text(json.dumps(dict(zaman=datetime.now().astimezone().isoformat(timespec="minutes"), ilanlar=cikti, kaynaklar=kaynaklar), ensure_ascii=False), encoding="utf-8")
     return cikti
 
@@ -88,6 +95,10 @@ def calistir():
             if not ilanlar and len(onceki["ilanlar"]) >= 5:
                 raise ValueError("Liste boş geldi, önceki ilanlar korunuyor")
             ayrintila(m, ilanlar.values(), onceki["ilanlar"])
+            for a, i in ilanlar.items():
+                e = onceki["ilanlar"].get(a)
+                # Kaynak ilk kez okunuyorsa hiçbiri "yeni" sayılmaz
+                i["ilk"] = (e.get("ilk") or i.get("bas")) if e else (date.today().isoformat() if onceki["ilanlar"] else i.get("bas"))
             depo[m.AD] = {"alan": m.TUR, "ilanlar": ilanlar}
             durum, mesaj = "calisiyor", ""
         except Exception as h:  # bir kaynak düşerse ötekiler sürsün
@@ -99,9 +110,9 @@ def calistir():
         print(f"{durum:10} {m.AD:26} {kaynaklar[-1]['adet']:>4} {time.monotonic() - t0:5.0f} sn  {mesaj}", flush=True)
     kaynaklar += [dict(ad=a, url=u, durum="elle", mesaj=n, adet=None) for a, _, u, n in ELLE]
     ilanlar = yaz({k: v for k, v in depo.items() if k != "_gorulen"}, kaynaklar)
-    haberle(depo, ilanlar)
+    haberle(depo, [{"bit": None, "saat": None, "maas": None, **i} for i in ilanlar if i.get("uygun")])
     ONBELLEK.write_text(json.dumps(depo, ensure_ascii=False, default=str), encoding="utf-8")
-    print(len(ilanlar), "ilan yazıldı")
+    print(len(ilanlar), "ilan yazıldı,", sum(1 for i in ilanlar if i.get("uygun")), "bilişim")
     if not any(k["durum"] == "calisiyor" for k in kaynaklar):
         sys.exit("Hiçbir kaynak okunamadı")
 
