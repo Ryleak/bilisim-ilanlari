@@ -13,10 +13,13 @@ from .puan import rol_bul, BOLUM, UZMAN, DUSUK
 
 KOK = Path(__file__).resolve().parent.parent
 ONBELLEK, CIKTI = KOK / "onbellek.json", KOK / "site" / "ilanlar.json"
+YEREL = KOK / "yerel.json"  # yurt dışından açılmayan kamu sitelerinin Türkiye'den okunmuş listesi
 AYRINTI_SINIRI = 45
 
 
 def ilgili(i):
+    if i.get("ilgili"):
+        return True
     b = sade(i["baslik"])
     if re.search(DUSUK, b):
         return False
@@ -56,6 +59,7 @@ def yaz(depo, kaynaklar):
 
 def calistir():
     depo = json.loads(ONBELLEK.read_text(encoding="utf-8")) if ONBELLEK.exists() else {}
+    yerel = json.loads(YEREL.read_text(encoding="utf-8")) if YEREL.exists() else {"zaman": "", "kaynaklar": {}}
     kaynaklar = []
     for m in MODULLER:
         t0, onceki = time.monotonic(), depo.get(m.AD, {"alan": m.TUR, "ilanlar": {}})
@@ -68,6 +72,9 @@ def calistir():
             durum, mesaj = "calisiyor", ""
         except Exception as h:  # bir kaynak düşerse ötekiler sürsün
             durum, mesaj = "elle" if isinstance(h, Engel) else "bozuk", f"{h}"[:200]
+            if m.AD in yerel["kaynaklar"]:
+                depo[m.AD] = yerel["kaynaklar"][m.AD]
+                durum, mesaj = "yerel", f"GitHub sunucusundan açılmıyor. Liste {yerel['zaman']} tarihinde Türkiye'den okundu"
         kaynaklar.append(dict(ad=m.AD, url=m.URL, durum=durum, mesaj=mesaj, adet=len(depo.get(m.AD, onceki)["ilanlar"])))
         print(f"{durum:10} {m.AD:26} {kaynaklar[-1]['adet']:>4} {time.monotonic() - t0:5.0f} sn  {mesaj}", flush=True)
     kaynaklar += [dict(ad=a, url=u, durum="elle", mesaj=n, adet=None) for a, _, u, n in ELLE]

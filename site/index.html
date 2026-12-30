@@ -41,6 +41,6 @@ x.append(e('b',i.baslik),e('span',i.kurum,'s'),t);const li=e('li');li.append(x);
 fetch('ilanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
 $('z').textContent='Son tarama: '+new Date(d.zaman).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});
 $('a').append(new Option('Bütün alanlar',''),...Object.entries(A).filter(([k])=>d.ilanlar.some(i=>i.alan===k)).map(([k,v])=>new Option(v,k)));
-$('k').append(...d.kaynaklar.map(k=>{const li=e('li'),x=e('a',k.ad);x.href=url(k.url);x.target='_blank';x.rel='noopener noreferrer';li.append(x,' '+(k.durum==='calisiyor'?k.adet+' ilan okundu':(k.durum==='elle'?'Elle bakılmalı. ':'Bu taramada okunamadı. ')+k.mesaj));return li}));
+$('k').append(...d.kaynaklar.map(k=>{const li=e('li'),x=e('a',k.ad);x.href=url(k.url);x.target='_blank';x.rel='noopener noreferrer';li.append(x,' '+(k.durum==='calisiyor'?k.adet+' ilan okundu':(k.durum==='yerel'?'':k.durum==='elle'?'Elle bakılmalı. ':'Bu taramada okunamadı. ')+k.mesaj));return li}));
 ['q','a','o'].forEach(x=>$(x).addEventListener('input',ciz));ciz()}).catch(()=>{$('z').textContent='İlanlar yüklenemedi. Sayfayı yenile.'});
 </script></body></html>
