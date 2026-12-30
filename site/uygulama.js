@@ -36,11 +36,11 @@ const UPWORK = [
   ['Yapay zeka güvenliği', 'AI security LLM red team', 101, 'LLM uygulamalarını sınama ve güvenlik incelemesi'],
   ['Java ve Spring Boot', 'Spring Boot', 92, 'Hata düzeltme, bakım, API geliştirme'],
 ];
-const ULKE = { Belgium: 'Belçika', Germany: 'Almanya', Italy: 'İtalya', Netherlands: 'Hollanda', 'United Kingdom': 'Birleşik Krallık', Norway: 'Norveç', Denmark: 'Danimarka', Poland: 'Polonya', Portugal: 'Portekiz', Spain: 'İspanya', France: 'Fransa', Turkey: 'Türkiye', Türkiye: 'Türkiye', 'United States': 'ABD', Luxembourg: 'Lüksemburg', Greece: 'Yunanistan', Romania: 'Romanya', Estonia: 'Estonya', Latvia: 'Letonya', Lithuania: 'Litvanya', Switzerland: 'İsviçre', Hungary: 'Macaristan', Canada: 'Kanada', Bulgaria: 'Bulgaristan', Iceland: 'İzlanda', Slovakia: 'Slovakya', Finland: 'Finlandiya', Sweden: 'İsveç' };
+const ULKE = { Belgium: 'Belçika', Germany: 'Almanya', Italy: 'İtalya', Netherlands: 'Hollanda', 'United Kingdom': 'Birleşik Krallık', Norway: 'Norveç', Denmark: 'Danimarka', Poland: 'Polonya', Portugal: 'Portekiz', Spain: 'İspanya', France: 'Fransa', Turkey: 'Türkiye', Türkiye: 'Türkiye', 'United States': 'ABD', 'United States of America': 'ABD', FI: 'Finlandiya', EE: 'Estonya', CA: 'Kanada', Ukraine: 'Ukrayna', Luxembourg: 'Lüksemburg', Greece: 'Yunanistan', Romania: 'Romanya', Estonia: 'Estonya', Latvia: 'Letonya', Lithuania: 'Litvanya', Switzerland: 'İsviçre', Hungary: 'Macaristan', Canada: 'Kanada', Bulgaria: 'Bulgaristan', Iceland: 'İzlanda', Slovakia: 'Slovakya', Finland: 'Finlandiya', Sweden: 'İsveç' };
 const CIZIM = {
   ozet: 'M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-3H4zM14 7h6V4h-6z', ilanlar: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', takip: 'M6 4h12v16l-6-4-6 4z',
   gelir: 'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M15 9.2C14.500 8 13.400 7.500 12 7.500c-1.700 0-3 .9-3 2.200 0 3 6.200 1.500 6.200 4.600 0 1.300-1.400 2.200-3.200 2.200-1.500 0-2.700-.6-3.200-1.800M12 5.800v12.400',
-  gelisim: 'M4 19V11M10 19V5M16 19v-6M21 19H3', ara: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20', kapat: 'M6 6l12 12M18 6 6 18', tamam: 'M5 12.500l4.500 4.500L19 7.500', dis: 'M8 16 17 7M9 7h8v8', ok: 'M9 5l7 7-7 7',
+  gelisim: 'M4 19V11M10 19V5M16 19v-6M21 19H3', ara: 'M10.500 4a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13M15.500 15.500 20 20', kapat: 'M6 6l12 12M18 6 6 18', tamam: 'M5 12.500l4.500 4.500L19 7.500', dis: 'M8 16 17 7M9 7h8v8', ok: 'M9 5l7 7-7 7', geri: 'M15 5l-7 7 7 7', suz: 'M4 7h16M7 12h10M10 17h4',
 };
 const SAYFA = [['ozet', 'Özet'], ['ilanlar', 'İlanlar'], ['takip', 'Takip'], ['gelir', 'Upwork'], ['gelisim', 'Gelişim']];
 
@@ -121,6 +121,50 @@ function satir(i) {
 const liste = l => h('ul', { class: 'liste' }, l.map(satir));
 const bas = (ad, a, yazi) => h('div', { class: 'bas' }, h('h2', {}, ad), a && h('a', { href: a }, yazi));
 
+// Her filtre adreste durur (#ilanlar?kurum=BAYKAR|ROKETSAN). Aynı filtredeki seçimler "veya", farklı filtreler "ve" ile birleşir.
+let filtreAcik = false;
+const BOYUT = [25, 50, 100];
+// Konum metni "Belgium, Brussels, Netherlands-The Hague" ya da "ELAZIĞ / MERKEZ, ERZURUM" gibi gelir; parçalayıp ülke ve şehre ayır.
+const SEHIR_ULKE = { Darmstadt: 'Almanya', Paris: 'Fransa', Toulouse: 'Fransa', Brussels: 'Belçika' }, BOLGE = ['Occitanie', 'Zuid-Holland'];
+const parca = i => (i.y || '').split(/, ?| \/ |(?<=^[A-Z]{2}|, [A-Z]{2}|Netherlands|Belgium|America)-/).map(x => x.trim()).filter(x => x && !BOLGE.includes(x));
+const ulkeAdi = x => ULKE[x] || (Object.values(ULKE).includes(x) ? x : null);
+const ulke = i => { if (!i.y) return 'Yer yazmıyor'; if (/uzaktan/i.test(i.y)) return 'Uzaktan'; const d = [...new Set(parca(i).map(x => ulkeAdi(x) || SEHIR_ULKE[x]).filter(Boolean))]; return d.length ? d : ALAN.yurtdisi[1].includes(i.alan) ? 'Diğer' : 'Türkiye'; };
+const sehir = i => { const u = ulke(i); if (u === 'Türkiye') return [...new Set(parca(i).filter(x => SEHIR.has(kucuk(x))).map(x => kucuk(x).replace(/^./, c => c.toLocaleUpperCase('tr-TR'))))]; return Array.isArray(u) ? parca(i).filter(x => !ulkeAdi(x)) : []; };
+const SEHIR = new Set('adana adıyaman afyonkarahisar ağrı aksaray amasya ankara antalya ardahan artvin aydın balıkesir bartın batman bayburt bilecik bingöl bitlis bolu burdur bursa çanakkale çankırı çorum denizli diyarbakır düzce edirne elazığ erzincan erzurum eskişehir gaziantep giresun gümüşhane hakkari hatay ığdır ısparta istanbul izmir kahramanmaraş karabük karaman kars kastamonu kayseri kilis kırıkkale kırklareli kırşehir kocaeli konya kütahya malatya manisa mardin mersin muğla muş nevşehir niğde ordu osmaniye rize sakarya samsun şanlıurfa siirt sinop sivas şırnak tekirdağ tokat trabzon tunceli uşak van yalova yozgat zonguldak'.split(' '));
+const CALISMA = ['Uzaktan', 'Hibrit', 'Ofisten', 'Tam zamanlı', 'Yarı zamanlı', 'Sözleşmeli'];
+const FILTRE = {
+  kurum: { ad: 'Kurum', al: i => i.k },
+  ulke: { ad: 'Ülke', al: ulke },
+  sehir: { ad: 'Şehir', al: sehir },
+  rol: { ad: 'Meslek alanı', al: i => i.rol },
+  beceri: { ad: 'İstenen beceri', al: i => i.beceri || [], hepsi: true },
+  sertifika: { ad: 'Sertifika', al: i => i.sertifika || [] },
+  calisma: { ad: 'Çalışma şekli', al: i => CALISMA.filter(c => (i.etiketler || []).some(e => e.startsWith(c)) || (c === 'Uzaktan' && /uzaktan/i.test(i.y))) },
+  uyum: { ad: 'Bana uyumu', tek: true, sabit: { guclu: 'Güçlü', orta: 'Orta ve üstü' }, uy: (i, v) => i.puan >= (v === 'guclu' ? 82 : 68) },
+  gun: { ad: 'Son başvuru', tek: true, sabit: { 3: '3 gün içinde', 7: '7 gün içinde', 14: '14 gün içinde', 30: '30 gün içinde', yok: 'Tarih yazmıyor' }, uy: (i, v) => v === 'yok' ? i.kalan === null : i.kalan !== null && i.kalan <= +v },
+  yil: { ad: 'Deneyim', tek: true, sabit: { 2: 'En çok 2 yıl isteyen', 5: 'En çok 5 yıl isteyen', yok: 'Yıl yazmıyor' }, uy: (i, v) => v === 'yok' ? !i.yil : i.yil <= +v },
+  yeni: { ad: 'Eklenme', tek: true, sabit: { 1: 'Son 3 gün', 7: 'Son 7 gün', 30: 'Son 30 gün' }, uy: (i, v) => i.ilk && gunSay(i.ilk) >= (v === '1' ? -2 : -v) },
+  ucret: { ad: 'Ücret', tek: true, sabit: { var: 'Ücreti yazan' }, uy: i => !!i.maas },
+  takip: { ad: 'Takip durumu', tek: true, sabit: { yok: 'Henüz işaretlemediklerim', ...DURUM }, uy: (i, v) => v === 'yok' ? !takip[i.id] : takip[i.id]?.d === v },
+  kaynak: { ad: 'Kaynak site', al: i => i.kaynak },
+  tarih: { gizli: true, tek: true, uy: (i, v) => i.bit === v, etiket: v => tarih(v) + ' son gün' },
+};
+const degerler = (r, k) => (r.get(k) || '').split('|').filter(Boolean);
+function uyar(i, r, haric) { // haric: o filtreyi sayma, seçeneklerin yanındaki sayılar böyle bulunur
+  if (r.get('bilisim') && !i.uygun) return false;
+  const a = r.get('alan'); if (haric !== 'alan' && a && !ALAN[a]?.[1].includes(i.alan)) return false;
+  if (!kucuk(r.get('q')).trim().split(/\s+/).every(x => i.ara.includes(x))) return false;
+  return Object.entries(FILTRE).every(([k, f]) => { const v = k === haric ? [] : degerler(r, k); if (!v.length) return true; if (f.uy) return v.some(x => f.uy(i, x)); const d = [f.al(i)].flat(); return f.hepsi ? v.every(x => d.includes(x)) : v.some(x => d.includes(x)); });
+}
+const SIRA = { '': ['Bana en uygun', oncelik], bit: ['Son günü yakın', yakin], yeni: ['Yeni eklenen', (a, b) => (b.ilk || '').localeCompare(a.ilk || '') || oncelik(a, b)], kurum: ['Kurum adına göre', (a, b) => a.k.localeCompare(b.k, 'tr') || a.b.localeCompare(b.b, 'tr')] };
+const sayfaAdi = () => { const r = rota(); return (CIZ[r.sayfa] ? r.sayfa : 'ozet') + '?' + new URLSearchParams([...r.p].filter(([k]) => k !== 'ilan')); };
+function sayfalar(no, son, adet, git) {
+  const goster = [...new Set([1, no - 1, no, no + 1, son])].filter(n => n >= 1 && n <= son), d = [];
+  goster.forEach((n, x) => { if (x && n - goster[x - 1] > 1) d.push(h('span', { class: 'ara-nokta', 'aria-hidden': 'true' }, '…')); d.push(h('button', { type: 'button', 'aria-label': 'Sayfa ' + n, 'aria-current': n === no ? 'page' : null, on: { click: () => git({ s: n > 1 ? n : null }) } }, String(n))); });
+  return h('div', { class: 'sayfalama' }, son > 1 && h('nav', { 'aria-label': 'Sayfalar' }, h('button', { type: 'button', class: 'yon', disabled: no === 1, 'aria-label': 'Önceki sayfa', on: { click: () => git({ s: no > 2 ? no - 1 : null }) } }, ikon('geri')), d, h('button', { type: 'button', class: 'yon', disabled: no === son, 'aria-label': 'Sonraki sayfa', on: { click: () => git({ s: no + 1 }) } }, ikon('ok'))),
+    h('label', {}, 'Sayfada ', h('select', { class: 'sec', on: { change: e => git({ adet: +e.target.value === BOYUT[0] ? null : e.target.value, s: null }) } }, BOYUT.map(n => h('option', { value: n, selected: n === adet }, n + ' ilan')))));
+}
+
 const CIZ = {
   ozet() {
     const l = acik(), u = l.filter(i => i.uygun), hafta = u.filter(i => i.kalan !== null && i.kalan <= 7), yeni = l.filter(i => i.yeni);
@@ -132,26 +176,35 @@ const CIZ = {
         h('section', {}, bas('Önümüzdeki 30 gün'), takvim(u), bas('En çok istenen beceriler', '#gelisim', 'Ayrıntı'), h('div', { class: 'kart' }, cubuklar(sayim(u, 'beceri').slice(0, 8)))))];
   },
   ilanlar(p) {
-    const sonuc = h('div', { class: 'ilan-duzen' }), seg = h('div', { class: 'segment', role: 'group', 'aria-label': 'Alan' });
-    const suz = (alanli = true) => {
-      const r = rota().p, q = kucuk(r.get('q')).trim().split(/\s+/).filter(Boolean), a = r.get('alan');
-      return acik().filter(i => (!alanli || !a || ALAN[a]?.[1].includes(i.alan)) && (!r.get('bilisim') || i.uygun) && (!r.get('yeni') || i.yeni) && (!r.get('gun') || (i.kalan !== null && i.kalan <= +r.get('gun')))
-        && (!r.get('tarih') || i.bit === r.get('tarih')) && (!r.get('beceri') || (i.beceri || []).includes(r.get('beceri'))) && (!r.get('sertifika') || (i.sertifika || []).includes(r.get('sertifika'))) && q.every(x => i.ara.includes(x)));
-    };
+    const sonuc = h('div', { class: 'ilan-duzen' }), seg = h('div', { class: 'segment', role: 'group', 'aria-label': 'Alan' }), panel = h('div', { class: 'filtreler', id: 'filtreler', hidden: !filtreAcik }), dugme = h('button', { type: 'button', class: 'dugme filtre-dugme', 'aria-expanded': String(filtreAcik), 'aria-controls': 'filtreler', on: { click: () => { filtreAcik = !filtreAcik; panel.hidden = !filtreAcik; dugme.setAttribute('aria-expanded', filtreAcik); } } });
+    const degis = d => { param({ ...d, s: null }); ciz(); };
     const ciz = () => {
-      const r = rota().p, l = suz(), hep = suz(false), s = r.get('sira');
-      l.sort(s === 'bit' ? yakin : s === 'yeni' ? (a, b) => (b.ilk || '').localeCompare(a.ilk || '') : oncelik);
+      const r = rota().p, temel = acik(), l = temel.filter(i => uyar(i, r)), hep = temel.filter(i => uyar(i, r, 'alan')), s = r.get('sira');
+      l.sort(SIRA[s]?.[1] || oncelik);
       seg.replaceChildren(...[['', 'Hepsi', hep.length], ...Object.entries(ALAN).map(([k, [ad, d]]) => [k, ad, hep.filter(i => d.includes(i.alan)).length])].map(([k, ad, n]) =>
-        h('button', { type: 'button', 'aria-pressed': String((r.get('alan') || '') === k), on: { click: () => { param({ alan: k }); ciz(); } } }, ad, h('small', {}, String(n)))));
-      const etk = [['yeni', 'Son 3 günde eklenenler'], ['gun', r.get('gun') + ' gün içinde kapananlar'], ['tarih', r.get('tarih') && tarih(r.get('tarih')) + ' son gün'], ['beceri', r.get('beceri')], ['sertifika', r.get('sertifika')]].filter(([k]) => r.get(k));
-      sonuc.replaceChildren(h('p', { class: 'sonuc', role: 'status' }, `${l.length} ilan`), etk.length ? h('div', { class: 'cipler', style: { marginBottom: '12px' } }, etk.map(([k, ad]) => h('button', { type: 'button', class: 'cip var', 'aria-label': ad + ' filtresini kaldır', on: { click: () => { param({ [k]: null }); ciz(); } } }, ad, ikon('kapat')))) : '',
-        l.length ? liste(l) : h('div', { class: 'kart bos' }, h('h3', {}, 'Bu aramaya uyan ilan yok'), h('p', {}, 'Daha kısa bir kelime dene ya da filtreleri kaldır.'), h('button', { type: 'button', class: 'dugme', on: { click: () => { location.hash = '#ilanlar'; cizSayfa(); } } }, 'Filtreleri temizle')));
-      isaretle();
+        h('button', { type: 'button', 'aria-pressed': String((r.get('alan') || '') === k), on: { click: () => degis({ alan: k }) } }, ad, h('small', {}, String(n)))));
+      const secili = Object.keys(FILTRE).flatMap(k => degerler(r, k).map(v => [k, v]));
+      dugme.replaceChildren(ikon('suz'), 'Filtreler' + (secili.length ? ` (${secili.length})` : ''));
+      const odak = document.activeElement?.closest?.('.filtreler') ? document.activeElement.dataset.f : null;
+      panel.replaceChildren(h('div', { class: 'filtre-izgara' }, Object.entries(FILTRE).filter(([, f]) => !f.gizli).map(([k, f]) => {
+        const say = new Map(), sec = degerler(r, k); if (f.al) temel.filter(i => uyar(i, r, k)).forEach(i => new Set([f.al(i)].flat()).forEach(v => v != null && v !== '' && say.set(String(v), (say.get(String(v)) || 0) + 1)));
+        const ops = f.sabit ? Object.keys(f.sabit).map(v => [v, temel.filter(i => uyar(i, r, k) && f.uy(i, v)).length]) : [...say].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0], 'tr'));
+        const e = h('select', { 'data-f': k, on: { change: e => e.target.value && degis({ [k]: f.tek ? e.target.value : [...sec, e.target.value].join('|') }) } }, h('option', { value: '' }, sec.length && !f.tek ? 'Bir tane daha ekle' : 'Hepsi'), ops.filter(([v, n]) => (n || sec.includes(v)) && (f.tek || !sec.includes(v))).map(([v, n]) => h('option', { value: v, selected: f.tek && sec.includes(v) }, `${f.sabit?.[v] || v} (${n})`)));
+        if (f.tek) e.addEventListener('change', x => x.target.value || degis({ [k]: null }));
+        return h('label', {}, h('span', {}, f.ad), e);
+      })));
+      if (odak) panel.querySelector(`[data-f="${odak}"]`)?.focus({ preventScroll: true });
+      const adet = BOYUT.includes(+r.get('adet')) ? +r.get('adet') : BOYUT[0], son = Math.max(1, Math.ceil(l.length / adet)), no = Math.min(son, Math.max(1, +r.get('s') || 1)), ilk = (no - 1) * adet;
+      sonuc.replaceChildren(h('p', { class: 'sonuc', role: 'status' }, l.length > adet ? `${l.length} ilandan ${ilk + 1}-${Math.min(ilk + adet, l.length)} arası` : `${l.length} ilan`),
+        secili.length ? h('div', { class: 'cipler secili' }, secili.map(([k, v]) => { const ad = FILTRE[k].etiket?.(v) || FILTRE[k].sabit?.[v] || v; return h('button', { type: 'button', class: 'cip var', 'aria-label': ad + ' filtresini kaldır', on: { click: () => degis({ [k]: degerler(r, k).filter(x => x !== v).join('|') }) } }, ad, ikon('kapat')); }), h('button', { type: 'button', class: 'cip', on: { click: () => degis(Object.fromEntries(Object.keys(FILTRE).map(k => [k, null]))) } }, 'Hepsini kaldır')) : '',
+        l.length ? liste(l.slice(ilk, ilk + adet)) : h('div', { class: 'kart bos' }, h('h3', {}, 'Bu aramaya uyan ilan yok'), h('p', {}, 'Daha kısa bir kelime dene ya da filtreleri kaldır.'), h('button', { type: 'button', class: 'dugme', on: { click: () => { location.hash = '#ilanlar'; cizSayfa(); } } }, 'Filtreleri temizle')),
+        l.length > BOYUT[0] ? sayfalar(no, son, adet, d => { param(d, 's' in d); acikSayfa = sayfaAdi(); ciz(); scrollTo({ top: sonuc.getBoundingClientRect().top + scrollY - document.querySelector('.arac').offsetHeight - 12 }); }) : '');
+      acikSayfa = sayfaAdi(); isaretle();
     };
     const sayfa = [h('h1', {}, 'İlanlar'), h('div', { class: 'arac' },
-      h('div', { class: 'ara' }, ikon('ara'), h('input', { type: 'search', placeholder: 'Unvan, kurum, şehir veya beceri ara', 'aria-label': 'İlanlarda ara', value: p.get('q') || '', autocomplete: 'off', on: { input: e => { param({ q: e.target.value }); ciz(); } } })), seg,
-      h('div', { class: 'secenek' }, h('label', { class: 'anahtar' }, h('input', { type: 'checkbox', role: 'switch', checked: !!p.get('bilisim'), on: { change: e => { param({ bilisim: e.target.checked ? 1 : null }); ciz(); } } }), 'Yalnız bilişim'), h('span', { class: 'bosluk' }),
-        h('select', { class: 'sec', 'aria-label': 'Sıralama', on: { change: e => { param({ sira: e.target.value }); ciz(); } } }, [['', 'Bana en uygun'], ['bit', 'Son günü yakın'], ['yeni', 'Yeni eklenen']].map(([v, a]) => h('option', { value: v, selected: (p.get('sira') || '') === v }, a))))), sonuc];
+      h('div', { class: 'ara-sira' }, h('div', { class: 'ara' }, ikon('ara'), h('input', { type: 'search', placeholder: 'Unvan, kurum, şehir veya beceri ara', 'aria-label': 'İlanlarda ara', value: p.get('q') || '', autocomplete: 'off', on: { input: e => degis({ q: e.target.value }) } })), dugme), seg),
+      panel, h('div', { class: 'secenek' }, h('label', { class: 'anahtar' }, h('input', { type: 'checkbox', role: 'switch', checked: !!p.get('bilisim'), on: { change: e => degis({ bilisim: e.target.checked ? 1 : null }) } }), 'Yalnız bilişim'), h('span', { class: 'bosluk' }),
+        h('select', { class: 'sec', 'aria-label': 'Sıralama', on: { change: e => degis({ sira: e.target.value }) } }, Object.entries(SIRA).map(([v, [a]]) => h('option', { value: v, selected: (p.get('sira') || '') === v }, a)))), sonuc];
     ciz(); return sayfa;
   },
   takip() {
@@ -271,10 +324,10 @@ function menu() {
 let acikSayfa;
 function cizSayfa(yukari = true) {
   let r = rota(); if (r.sayfa === 'aktar') { aktar(r.p.get('v') || ''); hazirla(); r = rota(); }
-  const s = CIZ[r.sayfa] ? r.sayfa : 'ozet'; acikSayfa = s + '?' + new URLSearchParams([...r.p].filter(([k]) => k !== 'ilan'));
+  const s = CIZ[r.sayfa] ? r.sayfa : 'ozet'; acikSayfa = sayfaAdi();
   $('icerik').replaceChildren(...CIZ[s](r.p).flat(3).filter(Boolean)); document.title = (SAYFA.find(x => x[0] === s)?.[1] || 'Kaynaklar') + ' · Bilişim ilanları'; menu(); isaretle(); if (yukari) scrollTo(0, 0);
 }
-function gez() { const r = rota(), s = (CIZ[r.sayfa] ? r.sayfa : 'ozet') + '?' + new URLSearchParams([...r.p].filter(([k]) => k !== 'ilan')); if (s !== acikSayfa) cizSayfa(); goster(); kapat.hiz = 0; }
+function gez() { if (sayfaAdi() !== acikSayfa) cizSayfa(); goster(); kapat.hiz = 0; }
 addEventListener('popstate', gez); addEventListener('hashchange', gez);
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detay').hidden) kapat(); });
 $('perde').addEventListener('click', () => kapat());

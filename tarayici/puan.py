@@ -4,9 +4,9 @@ from .metin import sade
 
 ROL = [
     (20, "Denetim ve bilgi güvenliği", r"\bbt denet|bilgi (?:teknolojileri|sistemleri) denet|bilgi guvenligi|siber guvenlik|\bbgys\b|iso 27001|guvenlik (?:uzmani|muhendisi|analisti)|cyber|\bit audit|information security|(?:cloud|network|application|product|infrastructure|platform|it) security|security (?:engineer|analyst|architect|operations)|splunk|\bsiem\b|\bpki\b"),
-    (20, "Sistem, ağ ve altyapı", r"devops|\bsre\b|sistem (?:yonetici|uzman|muhendisi \(|guvenilir)|\bag (?:ve|uzman|yonetici|muhendis)|network|altyapi|bilgi islem|bilisim personel|bilgi teknolojileri|\bbt\b|veri merkezi|bulut|system administrator|systems? engineer|\bict\b|\bit\b|infrastructure|\bcloud\b|platform engineer|site reliability|service operations|database admin"),
+    (20, "Sistem, ağ ve altyapı", r"devops|\bsre\b|sistem (?:yonetici|uzman|muhendisi \(|guvenilir)|\bag (?:ve|uzman|yonetici|muhendis)|network|altyapi|bilgi islem|bilisim (?:personel|sistem|uzman|muhendis)|bilgi teknolojileri|\bbt\b|veri merkezi|bulut|system administrator|systems? engineer|\bict\b|\bit\b|infrastructure|\bcloud\b|platform engineer|site reliability|service operations|database admin"),
     (20, "Kurumsal yazılım", r"\berp\b|\bjava\b|arka uc|back-?end|full-?stack|is analist|kurumsal (?:yazilim|uygulama)|\bsap\b|yazilim mimar|business management systems|business analyst|backend"),
-    (18, "Genel yazılım", r"yazilim|bilgisayar muh|uygulama gelistir|veri (?:muhendis|analist|taban)|yapay zeka|software|\bdeveloper\b|data engineer|machine learning|\bai\b|artificial intelligence"),
+    (18, "Genel yazılım", r"yazilim|\.net\b|dogal dil|\bnlp\b|\bllm\b|genel basvuru - muhendis|bilgisayar muh|uygulama gelistir|veri (?:muhendis|analist|taban)|yapay zeka|software|\bdeveloper\b|data engineer|machine learning|\bai\b|artificial intelligence"),
     (14, "Türkçe yapay zeka eğitimi", r"turkish.{0,40}(?:annotat|language special|evaluat)"),
 ]
 BOLUM = r"bilgisayar (?:ve yazilim |bilimleri ve )?muh|yazilim muhendisligi|bilgisayar(?:[,/] ?[a-z\-]+(?: [a-z\-]+)?){0,8}(?: ve| veya| ya da|,)? ?[a-z\- ]{0,30}muhendisli"
