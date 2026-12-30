@@ -3,11 +3,15 @@ on:
   schedule:
     - cron: '17 6 * * *'
     - cron: '43 14 * * *'
+  push:
+    branches: [main]
+    paths: [yerel.json]
   workflow_dispatch:
 permissions:
   contents: read
   pages: write
   id-token: write
+  issues: write
 concurrency:
   group: pages
 jobs:
@@ -37,3 +41,8 @@ jobs:
           path: site
       - id: yayin
         uses: actions/deploy-pages@v4
+      - name: Haber ver
+        if: hashFiles('haber.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue comment 1 --repo ${{ github.repository }} --body-file haber.md

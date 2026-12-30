@@ -13,6 +13,7 @@ from .puan import rol_bul, BOLUM, UZMAN, DUSUK
 
 KOK = Path(__file__).resolve().parent.parent
 ONBELLEK, CIKTI = KOK / "onbellek.json", KOK / "site" / "ilanlar.json"
+HABER = KOK / "haber.md"
 YEREL = KOK / "yerel.json"  # yurt dışından açılmayan kamu sitelerinin Türkiye'den okunmuş listesi
 AYRINTI_SINIRI = 45
 
@@ -54,7 +55,26 @@ def yaz(depo, kaynaklar):
              for i in birlestir(hepsi) if ilgili(i) and (not i["bit"] or i["bit"] >= bugun)]
     cikti.sort(key=lambda i: (i["bit"] or "9999", i["kurum"]))
     CIKTI.write_text(json.dumps(dict(zaman=datetime.now().astimezone().isoformat(timespec="minutes"), ilanlar=cikti, kaynaklar=kaynaklar), ensure_ascii=False), encoding="utf-8")
-    return len(cikti)
+    return cikti
+
+
+def haberle(depo, ilanlar):
+    """Yeni ilanlar ve son 3 günü kalanlar. Aynı haber iki kez verilmez; ilk çalışmada yalnız son günü yaklaşanlar yazılır."""
+    gorulen, ilk = set(depo.get("_gorulen", [])), "_gorulen" not in depo
+    kisa = lambda s: re.sub(r"[\[\]<>`*_|]", " ", str(s)).replace("@", "(a)")[:110]
+    satir = lambda i: f"- [{kisa(i['baslik'])}]({i['url']}) · {kisa(i['kurum'])}" + (f" · son gün {i['bit'][8:]}.{i['bit'][5:7]}.{i['bit'][:4]}" + (f" {i['saat']}" if i["saat"] else "") if i["bit"] else "") + (f" · {kisa(i['maas'])}" if i["maas"] else "")
+    kalan = lambda i: (date.fromisoformat(i["bit"]) - date.today()).days if i["bit"] else 99
+    son = [i for i in ilanlar if kalan(i) <= 3 and "son:" + i["url"] not in gorulen and i["alan"] != "proje"]
+    yeni = [] if ilk else [i for i in ilanlar if i["url"] + i["baslik"] not in gorulen]
+    b = []
+    if yeni:
+        b += [f"### {len(yeni)} yeni ilan", *map(satir, yeni[:30])] + ([f"- ve {len(yeni) - 30} ilan daha"] if len(yeni) > 30 else [])
+    if son:
+        b += [f"### {len(son)} ilanda son 3 gün", *map(satir, son[:30])]
+    HABER.unlink(missing_ok=True)
+    if b:
+        HABER.write_text("\n".join(["@Ryleak", *b, "", "[Bütün ilanlar](https://ryleak.github.io/bilisim-ilanlari/)"]), encoding="utf-8")
+    depo["_gorulen"] = sorted(gorulen | {i["url"] + i["baslik"] for i in ilanlar} | {"son:" + i["url"] for i in son})[-6000:]
 
 
 def calistir():
@@ -78,8 +98,10 @@ def calistir():
         kaynaklar.append(dict(ad=m.AD, url=m.URL, durum=durum, mesaj=mesaj, adet=len(depo.get(m.AD, onceki)["ilanlar"])))
         print(f"{durum:10} {m.AD:26} {kaynaklar[-1]['adet']:>4} {time.monotonic() - t0:5.0f} sn  {mesaj}", flush=True)
     kaynaklar += [dict(ad=a, url=u, durum="elle", mesaj=n, adet=None) for a, _, u, n in ELLE]
+    ilanlar = yaz({k: v for k, v in depo.items() if k != "_gorulen"}, kaynaklar)
+    haberle(depo, ilanlar)
     ONBELLEK.write_text(json.dumps(depo, ensure_ascii=False, default=str), encoding="utf-8")
-    print(yaz(depo, kaynaklar), "ilan yazıldı")
+    print(len(ilanlar), "ilan yazıldı")
     if not any(k["durum"] == "calisiyor" for k in kaynaklar):
         sys.exit("Hiçbir kaynak okunamadı")
 

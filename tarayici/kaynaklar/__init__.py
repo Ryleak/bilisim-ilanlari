@@ -1,8 +1,8 @@
 """Her modül: AD, TUR, URL ve tara(onbellek) -> [ilan sözlüğü].
 Zorunlu alanlar: anahtar, kurum, baslik, url. İsteğe bağlı: konum, bas, bit, saat, metin, etiketler, tur."""
-from . import kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, duyurular, nato, cern, eumetsat, arbeitnow, uzaktan, bankalar
+from . import kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, duyurular, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, bankalar
 
-MODULLER = [kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, *duyurular.MODULLER, nato, cern, eumetsat, arbeitnow, uzaktan, *bankalar.MODULLER]
+MODULLER = [kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, *duyurular.MODULLER, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, *bankalar.MODULLER]
 
 ELLE = [
     ("ASELSAN", "savunma", "https://www.aselsan.com/tr/kariyer", "Kariyer sayfasında okunabilir ilan listesi yok, yalnız başvuru formu düğmesi var"),

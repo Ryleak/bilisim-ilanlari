@@ -22,10 +22,11 @@ a.i:hover b{color:var(--v)}b{display:block;overflow-wrap:anywhere}.t{display:fle
 <h1>Bilişim ilanları</h1><p class="s" id="z" role="status">Yükleniyor</p>
 <div class="f"><input id="q" type="search" placeholder="Kurum, unvan veya şehir ara" aria-label="Ara"><select id="a" aria-label="Alan"></select><select id="o" aria-label="Sıralama"><option value="bit">Son günü yakın</option><option value="bas">Yeni yayımlanan</option></select></div>
 <p class="s" id="n"></p><ul id="l"></ul>
+<details><summary>Upwork aramaları (dokun, Upwork'te açılır)</summary><ul id="u"></ul></details>
 <details><summary>Kaynakların durumu</summary><ul id="k"></ul></details>
 </div>
 <script>
-const A={savunma:'Savunma',kamu:'Kamu',kit:'KİT',ajans:'Kalkınma ajansı',banka:'Banka',uluslararasi:'Uluslararası kurum',yurtdisi:'Yurt dışı özel',ekis:'Uzaktan ek iş',diger:'Diğer'};
+const A={savunma:'Savunma',kamu:'Kamu',kit:'KİT',ajans:'Kalkınma ajansı',banka:'Banka',uluslararasi:'Uluslararası kurum',yurtdisi:'Yurt dışı özel',ekis:'Uzaktan ek iş',proje:'Proje bazlı iş',diger:'Diğer'};
 const $=x=>document.getElementById(x),e=(t,m,c)=>{const n=document.createElement(t);if(m)n.textContent=m;if(c)n.className=c;return n};
 const url=u=>/^https?:\/\//i.test(u||'')?u:'#',gun=s=>new Date(s+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
 const sd=s=>(s||'').toLocaleLowerCase('tr-TR');let D;
@@ -36,8 +37,9 @@ if($('o').value==='bas')l=[...l].sort((x,y)=>(y.bas||'').localeCompare(x.bas||''
 $('n').textContent=l.length?l.length+' ilan':'Bu aramaya uyan ilan yok. Aramayı ya da alanı değiştir.';
 $('l').replaceChildren(...l.map(i=>{const x=e('a','','i');x.href=url(i.url);x.target='_blank';x.rel='noopener noreferrer';const k=kalan(i),t=e('div','','t');
 t.append(e('span',k===null?'Son gün yazmıyor':(k===0?'Bugün son gün':k+' gün kaldı')+', '+gun(i.bit)+(i.saat?' '+i.saat:''),'g'+(k!==null&&k<=3?' az':'')));
-if(i.konum)t.append(e('span',i.konum));if(i.maas)t.append(e('span',i.maas));t.append(e('span',A[i.alan]||i.alan),e('span','Kaynak: '+i.kaynak));
+if(i.konum)t.append(e('span',i.konum));if(i.maas)t.append(e('span',i.maas));if(i.alan==='proje')i.etiketler.forEach(x=>t.append(e('span',x)));t.append(e('span',A[i.alan]||i.alan),e('span','Kaynak: '+i.kaynak));
 x.append(e('b',i.baslik),e('span',i.kurum,'s'),t);const li=e('li');li.append(x);return li}))}
+$('u').append(...['ISO 27001','vulnerability management','Active Directory','Hyper-V','Windows Server administrator','firewall VPN','Java Spring Boot','security policy compliance'].map(q=>{const li=e('li'),x=e('a',q);x.href='https://www.upwork.com/nx/search/jobs/?sort=recency&q='+encodeURIComponent(q);x.target='_blank';x.rel='noopener noreferrer';li.append(x);return li}));
 fetch('ilanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
 $('z').textContent='Son tarama: '+new Date(d.zaman).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});
 $('a').append(new Option('Bütün alanlar',''),...Object.entries(A).filter(([k])=>d.ilanlar.some(i=>i.alan===k)).map(([k,v])=>new Option(v,k)));
