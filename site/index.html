@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<title>Bilişim ilanları</title>
+<style>
+:root{--z:#f5f7f6;--k:#fff;--y:#16211e;--s:#5b6b66;--c:#d9e1de;--v:#0b6b5b;--a:#b3401c}
+@media(prefers-color-scheme:dark){:root{--z:#111816;--k:#1a2320;--y:#e8efec;--s:#9db0aa;--c:#2d3a36;--v:#5fd0b5;--a:#ff9b78}}
+*{box-sizing:border-box}body{margin:0;background:var(--z);color:var(--y);font:16px/1.45 system-ui,sans-serif}
+.w{max-width:820px;margin:auto;padding:16px}h1{font-size:1.4rem;margin:0}.s{color:var(--s);font-size:.9rem}
+.f{position:sticky;top:0;background:var(--z);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 0;z-index:1}
+.f input{grid-column:1/-1}.f input,.f select{font:inherit;width:100%;min-width:0;min-height:44px;padding:8px 10px;border:1px solid var(--c);border-radius:8px;background:var(--k);color:inherit}
+ul{list-style:none;margin:8px 0;padding:0}li a.i{display:block;padding:14px;margin:0 0 8px;background:var(--k);border:1px solid var(--c);border-radius:10px;color:inherit;text-decoration:none}
+a.i:hover b{color:var(--v)}b{display:block;overflow-wrap:anywhere}.t{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:.88rem;color:var(--s)}
+.g{color:var(--v);font-weight:600}.g.az{color:var(--a)}:focus-visible{outline:3px solid var(--v);outline-offset:2px}details{margin:24px 0}summary{cursor:pointer;min-height:44px}details li{padding:6px 0;border-bottom:1px solid var(--c);font-size:.9rem}details a{color:var(--v)}
+</style>
+</head>
+<body><div class="w">
+<h1>Bilişim ilanları</h1><p class="s" id="z" role="status">Yükleniyor</p>
+<div class="f"><input id="q" type="search" placeholder="Kurum, unvan veya şehir ara" aria-label="Ara"><select id="a" aria-label="Alan"></select><select id="o" aria-label="Sıralama"><option value="bit">Son günü yakın</option><option value="bas">Yeni yayımlanan</option></select></div>
+<p class="s" id="n"></p><ul id="l"></ul>
+<details><summary>Kaynakların durumu</summary><ul id="k"></ul></details>
+</div>
+<script>
+const A={savunma:'Savunma',kamu:'Kamu',kit:'KİT',ajans:'Kalkınma ajansı',banka:'Banka',uluslararasi:'Uluslararası kurum',yurtdisi:'Yurt dışı özel',ekis:'Uzaktan ek iş',diger:'Diğer'};
+const $=x=>document.getElementById(x),e=(t,m,c)=>{const n=document.createElement(t);if(m)n.textContent=m;if(c)n.className=c;return n};
+const url=u=>/^https?:\/\//i.test(u||'')?u:'#',gun=s=>new Date(s+'T00:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+const sd=s=>(s||'').toLocaleLowerCase('tr-TR');let D;
+function ciz(){const q=sd($('q').value).trim(),a=$('a').value,b=new Date();b.setHours(0,0,0,0);
+const kalan=i=>i.bit?Math.round((new Date(i.bit+'T00:00')-b)/864e5):null;
+let l=D.ilanlar.filter(i=>(!a||i.alan===a)&&(kalan(i)===null||kalan(i)>=0)&&(!q||sd([i.kurum,i.baslik,i.konum].join(' ')).includes(q)));
+if($('o').value==='bas')l=[...l].sort((x,y)=>(y.bas||'').localeCompare(x.bas||''));
+$('n').textContent=l.length?l.length+' ilan':'Bu aramaya uyan ilan yok. Aramayı ya da alanı değiştir.';
+$('l').replaceChildren(...l.map(i=>{const x=e('a','','i');x.href=url(i.url);x.target='_blank';x.rel='noopener noreferrer';const k=kalan(i),t=e('div','','t');
+t.append(e('span',k===null?'Son gün yazmıyor':(k===0?'Bugün son gün':k+' gün kaldı')+', '+gun(i.bit)+(i.saat?' '+i.saat:''),'g'+(k!==null&&k<=3?' az':'')));
+if(i.konum)t.append(e('span',i.konum));if(i.maas)t.append(e('span',i.maas));t.append(e('span',A[i.alan]||i.alan),e('span','Kaynak: '+i.kaynak));
+x.append(e('b',i.baslik),e('span',i.kurum,'s'),t);const li=e('li');li.append(x);return li}))}
+fetch('ilanlar.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{D=d;
+$('z').textContent='Son tarama: '+new Date(d.zaman).toLocaleString('tr-TR',{dateStyle:'long',timeStyle:'short'});
+$('a').append(new Option('Bütün alanlar',''),...Object.entries(A).filter(([k])=>d.ilanlar.some(i=>i.alan===k)).map(([k,v])=>new Option(v,k)));
+$('k').append(...d.kaynaklar.map(k=>{const li=e('li'),x=e('a',k.ad);x.href=url(k.url);x.target='_blank';x.rel='noopener noreferrer';li.append(x,' '+(k.durum==='calisiyor'?k.adet+' ilan okundu':(k.durum==='elle'?'Elle bakılmalı. ':'Bu taramada okunamadı. ')+k.mesaj));return li}));
+['q','a','o'].forEach(x=>$(x).addEventListener('input',ciz));ciz()}).catch(()=>{$('z').textContent='İlanlar yüklenemedi. Sayfayı yenile.'});
+</script></body></html>
