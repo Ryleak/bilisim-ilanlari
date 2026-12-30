@@ -19,7 +19,7 @@ def birlestir(ilanlar):
         i["kaynaklar"] = [dict(ad=i["kaynak"], url=i["url"])]
     for i in kalan:
         k = _kurum(i["kurum"])
-        aday = [a for a in asil if i.get("bit") and i["bit"] in (a.get("kart_bit"), a.get("bit")) and _kurum(a["kurum"]) and (k in _kurum(a["kurum"]) or _kurum(a["kurum"]) in k)]
+        aday = [a for a in asil if a["kaynak"] != i["kaynak"] and i.get("bit") and i["bit"] in (a.get("kart_bit"), a.get("bit")) and _kurum(a["kurum"]) and (k in _kurum(a["kurum"]) or _kurum(a["kurum"]) in k)]
         kardes = [x for x in kalan if _kurum(x["kurum"]) == k and x.get("bit") == i["bit"]]
         en = max(aday, key=lambda a: len(_sozler(a["baslik"]) & _sozler(i["baslik"])), default=None)
         if en and (len(_sozler(en["baslik"]) & _sozler(i["baslik"])) or (len(aday) == 1 and len(kardes) == 1)):
