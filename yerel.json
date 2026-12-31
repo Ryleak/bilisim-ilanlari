@@ -1,28 +1,9 @@
 {
- "zaman": "31.12.2026 13:43",
+ "zaman": "31.12.2026 19:22",
  "kaynaklar": {
   "Kariyer Kapısı": {
    "alan": "kamu",
    "ilanlar": {
-    "kk:0c36199b-a675-4ed5-b418-7df9decea6fa": {
-     "anahtar": "kk:0c36199b-a675-4ed5-b418-7df9decea6fa",
-     "kurum": "TARIM VE ORMAN BAKANLIĞI",
-     "baslik": "TARIM VE ORMAN UZMAN YARDIMCILIĞI YARIŞMA SINAV İLANI",
-     "konum": "BAKANLIK MERKEZ TEŞKİLATI / BAKANLIK MERKEZ TEŞKİLATI",
-     "bas": "2026-12-14",
-     "bit": "2026-12-31",
-     "saat": "17:00",
-     "maas": null,
-     "url": "https://kariyerkapisi.gov.tr/IlanDetay?i=0c36199b-a675-4ed5-b418-7df9decea6fa",
-     "tur": "A Grubu Memur (Kariyer Meslek)",
-     "ilk": "2026-12-14",
-     "ilgili": true,
-     "istek": {
-      "beceri": [
-       "SQL"
-      ]
-     }
-    },
     "kk:378b8c4b-4957-4880-98fb-008725c4f164": {
      "anahtar": "kk:378b8c4b-4957-4880-98fb-008725c4f164",
      "kurum": "NÜKLEER DÜZENLEME KURUMU BAŞKANLIĞI",
@@ -785,6 +766,20 @@
      "maas": null,
      "url": "https://kariyerkapisi.gov.tr/IlanDetay?i=bb835d8a-b938-443a-a2ef-8e264ccfe735",
      "tur": "A Grubu Memur (Kariyer Meslek)",
+     "ilk": "2026-12-31",
+     "ilgili": false
+    },
+    "kk:78105b9d-f548-4dde-bf4d-d7e591f7a8d2": {
+     "anahtar": "kk:78105b9d-f548-4dde-bf4d-d7e591f7a8d2",
+     "kurum": "GÜNEY EGE KALKINMA AJANSI (GEKA)",
+     "baslik": "GÜNEY EGE KALKINMA AJANSI (GEKA) - PERSONEL ALIM İLANI (3 UZMAN PERSONEL)",
+     "konum": "Denizli, Aydın, Muğla",
+     "bas": "2027-02-01",
+     "bit": "2027-02-15",
+     "saat": null,
+     "maas": null,
+     "url": "https://kariyerkapisi.gov.tr/IlanDetay?i=78105b9d-f548-4dde-bf4d-d7e591f7a8d2",
+     "tur": "Sözleşmeli Personel İlanları",
      "ilk": "2026-12-31",
      "ilgili": false
     }
@@ -1952,20 +1947,6 @@
      "ilk": "2026-12-31",
      "ilgili": false
     },
-    "sbb:izmir-demokrasi-universitesi-2-alacak-2027-01-14": {
-     "anahtar": "sbb:izmir-demokrasi-universitesi-2-alacak-2027-01-14",
-     "kurum": "İZMİR DEMOKRASİ ÜNİVERSİTESİ",
-     "baslik": "2 ALACAK",
-     "konum": null,
-     "bas": "2026-12-31",
-     "bit": "2027-01-14",
-     "saat": null,
-     "maas": null,
-     "url": "https://kamuilan.sbb.gov.tr/",
-     "tur": null,
-     "ilk": "2026-12-31",
-     "ilgili": false
-    },
     "sbb:izmir-demokrasi-universitesi-8-sozlesmeli-personel-alacak-2027-01-14": {
      "anahtar": "sbb:izmir-demokrasi-universitesi-8-sozlesmeli-personel-alacak-2027-01-14",
      "kurum": "İZMİR DEMOKRASİ ÜNİVERSİTESİ",
@@ -2204,20 +2185,6 @@
      "ilk": "2026-12-31",
      "ilgili": false
     },
-    "sbb:izmir-demokrasi-universitesi-1-alacak-2027-01-14": {
-     "anahtar": "sbb:izmir-demokrasi-universitesi-1-alacak-2027-01-14",
-     "kurum": "İZMİR DEMOKRASİ ÜNİVERSİTESİ",
-     "baslik": "1 ALACAK",
-     "konum": null,
-     "bas": "2026-12-31",
-     "bit": "2027-01-14",
-     "saat": null,
-     "maas": null,
-     "url": "https://kamuilan.sbb.gov.tr/",
-     "tur": null,
-     "ilk": "2026-12-31",
-     "ilgili": false
-    },
     "sbb:trabzon-universitesi-2-sozlesmeli-personel-alacak-2027-01-14": {
      "anahtar": "sbb:trabzon-universitesi-2-sozlesmeli-personel-alacak-2027-01-14",
      "kurum": "TRABZON ÜNİVERSİTESİ",
@@ -2281,6 +2248,34 @@
      "konum": null,
      "bas": "2027-02-08",
      "bit": "2027-02-10",
+     "saat": null,
+     "maas": null,
+     "url": "https://kamuilan.sbb.gov.tr/",
+     "tur": null,
+     "ilk": "2026-12-31",
+     "ilgili": false
+    },
+    "sbb:ermenek-belediye-baskanligi-1-mimar-1-muhendis-alinacaktir-2027-02-19": {
+     "anahtar": "sbb:ermenek-belediye-baskanligi-1-mimar-1-muhendis-alinacaktir-2027-02-19",
+     "kurum": "ERMENEK BELEDİYE BAŞKANLIĞI",
+     "baslik": "1 MİMAR, 1 MÜHENDİS ALINACAKTIR.",
+     "konum": null,
+     "bas": "2027-02-15",
+     "bit": "2027-02-19",
+     "saat": null,
+     "maas": null,
+     "url": "https://kamuilan.sbb.gov.tr/",
+     "tur": null,
+     "ilk": "2026-12-31",
+     "ilgili": false
+    },
+    "sbb:cesme-belediye-baskanligi-2-memur-alacak-2027-02-17": {
+     "anahtar": "sbb:cesme-belediye-baskanligi-2-memur-alacak-2027-02-17",
+     "kurum": "ÇEŞME BELEDİYE BAŞKANLIĞI",
+     "baslik": "2 MEMUR ALACAK",
+     "konum": null,
+     "bas": "2027-02-15",
+     "bit": "2027-02-17",
      "saat": null,
      "maas": null,
      "url": "https://kamuilan.sbb.gov.tr/",
