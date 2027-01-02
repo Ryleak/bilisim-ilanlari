@@ -1,5 +1,5 @@
 {
- "zaman": "02.01.2027 09:12",
+ "zaman": "02.01.2027 13:42",
  "kaynaklar": {
   "Kariyer Kapısı": {
    "alan": "kamu",
@@ -2150,6 +2150,20 @@
      "url": "https://kamuilan.sbb.gov.tr/",
      "tur": null,
      "ilk": "2026-12-31",
+     "ilgili": false
+    },
+    "sbb:yalova-universitesi-1-duzeltme-ilani-2027-01-25": {
+     "anahtar": "sbb:yalova-universitesi-1-duzeltme-ilani-2027-01-25",
+     "kurum": "YALOVA ÜNİVERSİTESİ",
+     "baslik": "1 DÜZELTME İLANI",
+     "konum": null,
+     "bas": "2026-12-31",
+     "bit": "2027-01-25",
+     "saat": null,
+     "maas": null,
+     "url": "https://kamuilan.sbb.gov.tr/",
+     "tur": null,
+     "ilk": "2027-01-02",
      "ilgili": false
     }
    }
