@@ -1,12 +1,11 @@
 """Her modül: AD, TUR, URL ve tara(onbellek) -> [ilan sözlüğü].
 Zorunlu alanlar: anahtar, kurum, baslik, url. İsteğe bağlı: konum, bas, bit, saat, metin, etiketler, tur."""
-from . import kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, duyurular, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, bankalar
+from . import kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, havelsan, ilangov, duyurular, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, bankalar
 
-MODULLER = [kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, ilangov, *duyurular.MODULLER, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, *bankalar.MODULLER]
+MODULLER = [kariyerkapisi, sbb, baykar, roketsan, tusas, turksat, tubitak, havelsan, ilangov, *duyurular.MODULLER, nato, cern, eumetsat, arbeitnow, uzaktan, freelancer, *bankalar.MODULLER]
 
 ELLE = [
-    ("ASELSAN", "savunma", "https://www.aselsan.com/tr/kariyer", "Kariyer sayfasında okunabilir ilan listesi yok, yalnız başvuru formu düğmesi var"),
-    ("HAVELSAN", "savunma", "https://kariyer.havelsan.com.tr/", "Liste yalnız tarayıcıda açılıyor. 30.12.2026'da elle bakıldı: 3 genel ilan"),
+    ("ASELSAN", "savunma", "https://www.aselsan.com/tr/kariyer", "İlan listesi akariyer.aselsan.com adresinde, telefon doğrulamalı girişin arkasında"),
     ("STM", "savunma", "https://www.stm.com.tr/tr/egitim-ve-gelisim-imkanlari", "Sitede ilan listesi yok; ilanlarını Kariyer.net ve LinkedIn'de yayımlıyor"),
     ("KUZKA", "ajans", "https://kuzka.gov.tr/", "Bot koruması var. İlanları Kariyer Kapısı'ndan geliyor"),
     ("İpekyolu Kalkınma Ajansı", "ajans", "https://ika.org.tr/", "Bot koruması var. İlanları Kariyer Kapısı'ndan geliyor"),

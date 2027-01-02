@@ -1,0 +1,8 @@
+{
+ "TÜBİTAK": {"bakildi": "2027-01-02", "mesaj": "Sitede aktif ilan yok", "ilanlar": []},
+ "STM": {"bakildi": "2027-01-02", "mesaj": "Kendi sitesinde ve Kariyer.net sayfasında açık ilan yok. LinkedIn sayfası giriş istediği için görülemedi", "ilanlar": []},
+ "ASELSAN": {"bakildi": "2026-12-30", "mesaj": "LinkedIn'de görülen ilanlar yazıldı. Şirketin tam listesi girişle açılıyor: akariyer.aselsan.com", "ilanlar": [
+  {"anahtar": "elle:aselsan:4503575944", "baslik": "Uygulama Yazılımı Mühendisi", "konum": "Ankara", "url": "https://www.linkedin.com/jobs/view/4503575944/"},
+  {"anahtar": "elle:aselsan:4349731904", "baslik": "Bilgisayar Mühendisi", "konum": "Ankara", "url": "https://www.linkedin.com/jobs/view/4349731904/"}
+ ]}
+}

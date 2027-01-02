@@ -233,7 +233,7 @@ const CIZ = {
         const d = h('button', { type: 'button', class: 'cip' + (beceriler.has(k) ? ' var' : ''), 'aria-pressed': String(beceriler.has(k)), on: { click: () => { beceriler.has(k) ? beceriler.delete(k) : beceriler.add(k); yazDepo('beceriler', [...beceriler]); hazirla(); const y = scrollY; cizSayfa(); scrollTo(0, y); [...document.querySelectorAll('button.cip')].find(x => x.dataset.b === k)?.focus({ preventScroll: true }); } } }, beceriler.has(k) && ikon('tamam'), k); d.dataset.b = k; return d; })))];
   },
   kaynaklar() {
-    const D_ = { calisiyor: 'Okunuyor', yerel: 'Bilgisayardan geliyor', elle: 'Elle bakılmalı', bozuk: 'Son taramada okunamadı' }, S = Object.keys(D_);
+    const D_ = { calisiyor: 'Okunuyor', yerel: 'Bilgisayardan geliyor', bakildi: 'Gözle bakıldı', elle: 'Elle bakılmalı', bozuk: 'Son taramada okunamadı' }, S = Object.keys(D_);
     return [h('h1', {}, 'Kaynaklar'), h('p', { class: 'alt-yazi' }, 'İlanların okunduğu siteler. Otomatik okumaya izin vermeyenlerin bağlantısına dokunup elle bakabilirsin.'),
       S.map(d => { const g = D.kaynaklar.filter(k => k.durum === d); return g.length ? [bas(`${D_[d]} (${g.length})`), h('ul', { class: 'tablo' }, g.map(k => h('li', {}, h('a', { class: 'orta', ...dis(k.url) }, h('h3', {}, k.ad), k.mesaj && h('p', {}, k.mesaj)), k.adet != null && h('span', { class: 'sag' }, k.adet + ' ilan'), h('span', { class: 'ok' }, ikon('dis')))))] : ''; })];
   },

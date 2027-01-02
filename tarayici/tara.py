@@ -7,7 +7,7 @@ from datetime import date, datetime
 from pathlib import Path
 from .ag import getir, Engel
 from .birlestir import birlestir
-from .kaynaklar import MODULLER, ELLE
+from .kaynaklar import MODULLER, ELLE, elle
 from .metin import temiz, sade
 from .puan import rol_bul, istekler, BOLUM, UZMAN, DUSUK
 
@@ -106,9 +106,17 @@ def calistir():
             if m.AD in yerel["kaynaklar"]:
                 depo[m.AD] = yerel["kaynaklar"][m.AD]
                 durum, mesaj = "yerel", f"GitHub sunucusundan açılmıyor. Liste {yerel['zaman']} tarihinde Türkiye'den okundu"
+            if isinstance(h, Engel) and (e := elle.oku(m.AD)):
+                depo[m.AD] = {"alan": m.TUR, "ilanlar": {i["anahtar"]: i for i in e[1]}}
+                durum, mesaj = "bakildi", e[0]
         kaynaklar.append(dict(ad=m.AD, url=m.URL, durum=durum, mesaj=mesaj, adet=len(depo.get(m.AD, onceki)["ilanlar"])))
         print(f"{durum:10} {m.AD:26} {kaynaklar[-1]['adet']:>4} {time.monotonic() - t0:5.0f} sn  {mesaj}", flush=True)
-    kaynaklar += [dict(ad=a, url=u, durum="elle", mesaj=n, adet=None) for a, _, u, n in ELLE]
+    for a, alan, u, n in ELLE:
+        e = elle.oku(a)
+        depo.pop(a, None)
+        if e:
+            depo[a] = {"alan": alan, "ilanlar": {i["anahtar"]: i for i in e[1]}}
+        kaynaklar.append(dict(ad=a, url=u, durum="bakildi" if e else "elle", mesaj=e[0] if e else n, adet=len(e[1]) if e else None))
     ilanlar = yaz({k: v for k, v in depo.items() if k != "_gorulen"}, kaynaklar)
     haberle(depo, [{"bit": None, "saat": None, "maas": None, **i} for i in ilanlar if i.get("uygun")])
     ONBELLEK.write_text(json.dumps(depo, ensure_ascii=False, default=str), encoding="utf-8")

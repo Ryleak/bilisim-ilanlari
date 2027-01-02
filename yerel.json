@@ -1,5 +1,5 @@
 {
- "zaman": "02.01.2027 13:42",
+ "zaman": "02.01.2027 15:06",
  "kaynaklar": {
   "Kariyer Kapısı": {
    "alan": "kamu",
@@ -2171,6 +2171,39 @@
   "TÜBİTAK": {
    "alan": "kamu",
    "ilanlar": {}
+  },
+  "HAVELSAN": {
+   "alan": "savunma",
+   "ilanlar": {
+    "havelsan:1052": {
+     "anahtar": "havelsan:1052",
+     "kurum": "HAVELSAN",
+     "baslik": "PAYDAŞ MÜHENDİSLİK SUIT DOKTORA",
+     "konum": null,
+     "bas": "2026-10-26",
+     "bit": null,
+     "saat": null,
+     "maas": null,
+     "url": "https://kariyer.havelsan.com.tr/",
+     "tur": "Yarı Zamanlı",
+     "ilk": "2027-01-02",
+     "ilgili": false
+    },
+    "havelsan:12": {
+     "anahtar": "havelsan:12",
+     "kurum": "HAVELSAN",
+     "baslik": "GENEL BAŞVURU",
+     "konum": null,
+     "bas": "2023-01-01",
+     "bit": null,
+     "saat": null,
+     "maas": null,
+     "url": "https://kariyer.havelsan.com.tr/",
+     "tur": "Tam Zamanlı",
+     "ilk": "2027-01-02",
+     "ilgili": false
+    }
+   }
   },
   "ilan.gov.tr": {
    "alan": "kamu",

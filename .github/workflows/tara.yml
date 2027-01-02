@@ -5,7 +5,7 @@ on:
     - cron: '43 14 * * *'
   push:
     branches: [main]
-    paths: [yerel.json, 'site/**', 'tarayici/**']
+    paths: [yerel.json, elle.json, 'site/**', 'tarayici/**']
   workflow_dispatch:
 permissions:
   contents: read
